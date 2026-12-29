@@ -1,0 +1,39 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Archive (no signing)
+        run: |
+          xcodebuild archive \
+            -project LongzhuOffice.xcodeproj \
+            -scheme LongzhuOffice \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/LongzhuOffice.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/LongzhuOffice.xcarchive/Products/Applications/LongzhuOffice.app Payload/
+          zip -r LongzhuOffice.ipa Payload
+          ls -lh LongzhuOffice.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LongzhuOffice-ipa
+          path: LongzhuOffice.ipa
