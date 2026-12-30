@@ -1,0 +1,19 @@
+workflows:
+  ios-unsigned:
+    name: iOS Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Archive (no signing)
+        script: xcodebuild archive -project LongzhuOffice.xcodeproj -scheme LongzhuOffice -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/LongzhuOffice.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        script: |
+          rm -rf Payload LongzhuOffice.ipa
+          mkdir -p Payload
+          cp -R build/LongzhuOffice.xcarchive/Products/Applications/LongzhuOffice.app Payload/
+          zip -r LongzhuOffice.ipa Payload
+          ls -lh LongzhuOffice.ipa
+    artifacts:
+      - LongzhuOffice.ipa
